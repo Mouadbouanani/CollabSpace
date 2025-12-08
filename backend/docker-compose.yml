@@ -1,0 +1,225 @@
+version: '3.8'
+networks:
+  collabspace:
+    driver: bridge
+
+services:
+  ## INFRASTRUCTURE DE BASE ##
+
+  # 1. PostgreSQL pour les données
+  postgres:
+    networks:
+      - collabspace
+    image: postgres:15-alpine
+    container_name: collabspace-postgres
+    environment:
+      POSTGRES_USER: collabspace
+      POSTGRES_PASSWORD: collabspace123
+      POSTGRES_DB: collabspace_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U collabspace -d collabspace_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. Zookeeper (pour Kafka)
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: collabspace-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  # 3. Kafka (pour event-driven)
+  kafka:
+    networks:
+      - collabspace
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: collabspace-kafka
+    depends_on:
+      zookeeper: # Dépend uniquement de Zookeeper, pas de Postgres
+        condition: service_started
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    ports:
+      - "9092:9092"
+
+  ## SERVICES DE DÉCOUVERTE ET DE CONFIGURATION ##
+
+  # 4. Eureka Server (Service Discovery)
+  eureka-server:
+    networks:
+      - collabspace
+    build:
+      context: ./eureka-server
+      dockerfile: Dockerfile
+    container_name: collabspace-eureka
+    ports:
+      - "8761:8761"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      # Kafka est une dépendance douce.
+      - kafka
+
+  # 5. Config Server
+  config-server:
+    networks:
+      - collabspace
+    build:
+      context: ./config-server
+      dockerfile: Dockerfile
+    container_name: collabspace-config
+    ports:
+      - "8888:8888"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      eureka-server:
+        condition: service_started
+
+  ## MICROSERVICES ET GATEWAY ##
+
+  # 6. API Gateway
+  api-gateway:
+    networks:
+      - collabspace
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: collabspace-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      eureka-server:
+        condition: service_started
+      config-server:
+        condition: service_started
+
+  # 7. User Service (Dépend de Postgres et Eureka)
+  user-service:
+    networks:
+      - collabspace
+    build:
+      context: ./user-service
+      dockerfile: Dockerfile
+    container_name: collabspace-user
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/collabspace_db
+      - SPRING_DATASOURCE_USERNAME=collabspace
+      - SPRING_DATASOURCE_PASSWORD=collabspace123
+    ports:
+      - "8081:8081"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      postgres:
+        condition: service_healthy # Attente de la BD
+
+  # 8. Project Service (Dépend de Postgres et Eureka)
+  project-service:
+    networks:
+      - collabspace
+    build:
+      context: ./project-service
+      dockerfile: Dockerfile
+    container_name: collabspace-project
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/collabspace_db
+      - SPRING_DATASOURCE_USERNAME=collabspace
+      - SPRING_DATASOURCE_PASSWORD=collabspace123
+    ports:
+      - "8082:8082"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      postgres:
+        condition: service_healthy # Attente de la BD
+
+  # 9. Task Service (Dépend de Postgres et Eureka)
+  task-service:
+    networks:
+      - collabspace
+    build:
+      context: ./task-service
+      dockerfile: Dockerfile
+    container_name: collabspace-task
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/collabspace_db
+      - SPRING_DATASOURCE_USERNAME=collabspace
+      - SPRING_DATASOURCE_PASSWORD=collabspace123
+    ports:
+      - "8083:8083"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      postgres:
+        condition: service_healthy # Attente de la BD
+
+  # 10. Message Service (Dépend de Postgres, Kafka et Eureka)
+  message-service:
+    networks:
+      - collabspace
+    build:
+      context: ./message-service
+      dockerfile: Dockerfile
+    container_name: collabspace-message
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/collabspace_db
+      - SPRING_DATASOURCE_USERNAME=collabspace
+      - SPRING_DATASOURCE_PASSWORD=collabspace123
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+    ports:
+      - "8084:8084"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      postgres:
+        condition: service_healthy # Attente de la BD
+      kafka:
+        condition: service_started
+
+  # 11. Notification Service (Dépend de Kafka et Eureka)
+  notification-service:
+    networks:
+      - collabspace
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    container_name: collabspace-notification
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+    ports:
+      - "8085:8085"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      kafka:
+        condition: service_started
+
+volumes:
+  postgres_data:
