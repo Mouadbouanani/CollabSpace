@@ -44,4 +44,9 @@ public class UserController {
     public ResponseEntity<Boolean> userExists(@PathVariable Long id) {
         return ResponseEntity.ok(userService.userExists(id));
     }
+
+    @GetMapping("/hello")
+    public String hello(){
+        return "hello";
+    }
 }

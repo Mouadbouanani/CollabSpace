@@ -1,6 +1,5 @@
 package com.collabspace.userservice.security;
 
-
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
@@ -20,50 +19,56 @@ public class JwtTokenProvider {
     @Value("${app.jwtExpirationMs:86400000}") // 24h
     private long jwtExpirationMs;
 
+    // --- Méthode d'aide pour obtenir la clé ---
+    private SecretKey getSigningKey() {
+        // La clé doit être au moins de 256 bits pour HS512 (32 octets)
+        return Keys.hmacShaKeyFor(jwtSecret.getBytes());
+    }
+
     public String generateToken(Long userId, String username) {
-        SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes());
+        // La génération est correcte
         return Jwts.builder()
                 .subject(username)
                 .claim("userId", userId)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
-                .signWith(key, SignatureAlgorithm.HS512)
+                .signWith(getSigningKey(), SignatureAlgorithm.HS512)
                 .compact();
     }
 
     public String getUsernameFromToken(String token) {
-        SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes());
         return Jwts.parser()
-                .setSigningKey(key)
+                // ATTENTION: Utiliser verifyWith(key) au lieu de setSigningKey(key)
+                .verifyWith(getSigningKey())
                 .build()
-                .parseClaimsJws(token)
-                .getBody()
+                .parseSignedClaims(token) // Utiliser parseSignedClaims pour les versions modernes
+                .getPayload()
                 .getSubject();
     }
 
     public Long getUserIdFromToken(String token) {
-        SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes());
         return Jwts.parser()
-                .setSigningKey(key)
+                // ATTENTION: Utiliser verifyWith(key) au lieu de setSigningKey(key)
+                .verifyWith(getSigningKey())
                 .build()
-                .parseClaimsJws(token)
-                .getBody()
+                .parseSignedClaims(token)
+                .getPayload()
                 .get("userId", Long.class);
     }
 
     public boolean validateToken(String token) {
         try {
-            SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes());
             Jwts.parser()
-                    .setSigningKey(key)
+                    // ATTENTION: Utiliser verifyWith(key) au lieu de setSigningKey(key)
+                    .verifyWith(getSigningKey())
                     .build()
-                    .parseClaimsJws(token);
+                    .parseSignedClaims(token);
             return true;
         } catch (MalformedJwtException | ExpiredJwtException |
                  UnsupportedJwtException | IllegalArgumentException ex) {
+            // log.error va capturer l'erreur, c'est utile
             log.error("JWT validation error: {}", ex.getMessage());
             return false;
         }
     }
-
 }

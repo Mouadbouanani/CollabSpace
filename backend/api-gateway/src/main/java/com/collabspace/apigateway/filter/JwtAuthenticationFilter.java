@@ -28,7 +28,7 @@ public class JwtAuthenticationFilter extends AbstractGatewayFilterFactory<JwtAut
             String path = exchange.getRequest().getURI().getPath();
 
             // Public endpoints (no auth required)
-            if (path.contains("/api/users/register") || path.contains("/api/users/login")) {
+            if (path.contains("/api/users/register") || path.contains("/api/users/login")||path.contains("/api/users/hello")||path.contains("/api/projects/hello")) {
                 return chain.filter(exchange);
             }
 

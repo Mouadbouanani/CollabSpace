@@ -1,5 +1,6 @@
 package com.collabspace.userservice.security;
 
+import jakarta.servlet.Filter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -8,6 +9,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -16,6 +18,12 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    // 2. Injecter le filtre via le constructeur
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
     @Bean
@@ -30,19 +38,17 @@ public class SecurityConfig {
                 )
 
                 // Configuração de autorização
-                .authorizeHttpRequests(auth -> auth
-                        // ✓ ENDPOINTS PÚBLICOS - SEM AUTENTICAÇÃO
-                        .requestMatchers("/api/users/register").permitAll()
-                        .requestMatchers("/api/users/login").permitAll()
-                        .requestMatchers("/api/users/exists/**").permitAll()
+                .authorizeHttpRequests(auth -> {
+                    auth
+                            .requestMatchers("/api/users/register").permitAll()
+                            .requestMatchers("/api/users/login").permitAll()
+                            .requestMatchers("/api/users/exists/**").permitAll()
+                            .requestMatchers("/api/users/hello").permitAll()
+                            .requestMatchers("/actuator/**").permitAll()
+                            .anyRequest().authenticated();
 
-                        // ✓ HEALTH CHECK
-                        .requestMatchers("/actuator/**").permitAll()
-                        .requestMatchers("/actuator/health").permitAll()
-
-                        // ✗ TODOS OS OUTROS - REQUEREM AUTENTICAÇÃO
-                        .anyRequest().authenticated()
-                )
+                    System.out.println("Security filter chain configured");
+                })
 
                 // Desativa HTTP Basic Auth (usamos JWT)
                 .httpBasic(basic -> basic.disable())
@@ -51,7 +57,11 @@ public class SecurityConfig {
                 .formLogin(form -> form.disable())
 
                 // Desativa default logout
-                .logout(logout -> logout.disable());
+                .logout(logout -> logout.disable())
+                .addFilterBefore(
+                    jwtAuthenticationFilter, // Votre instance de JwtAuthenticationFilter pour le User Service
+                    UsernamePasswordAuthenticationFilter.class
+        );
 
         return http.build();
     }

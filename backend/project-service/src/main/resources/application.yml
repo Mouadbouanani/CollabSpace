@@ -26,4 +26,6 @@ eureka:
 
 logging:
   level:
+    com.collabspace.projectservice: DEBUG
+    feign: DEBUG
     root: INFO

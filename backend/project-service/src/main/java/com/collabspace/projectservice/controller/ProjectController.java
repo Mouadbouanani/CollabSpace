@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
@@ -17,12 +19,20 @@ import java.util.List;
 @CrossOrigin(origins = "http://localhost:4200")
 public class ProjectController {
 
+    private static final Logger log =
+            LoggerFactory.getLogger(ProjectController.class);
+
     private final ProjectService projectService;
 
-    @PostMapping
+    @PostMapping("/create")
     public ResponseEntity<ProjectDto> createProject(
             @RequestBody CreateProjectRequest request,
-            @RequestHeader("X-User-Id") Long userId) {
+            @RequestHeader(value = "X-User-Id", required = false) Long userId) {
+        log.info("Create project request - userId from header: {}", userId);
+        if (userId == null) {
+            log.error("X-User-Id header is missing");
+            return ResponseEntity.badRequest().build();
+        }
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(projectService.createProject(request, userId));
     }
@@ -74,4 +84,8 @@ public class ProjectController {
             @PathVariable Long userId) {
         return ResponseEntity.ok(projectService.isUserMemberOfProject(projectId, userId));
     }
+    @GetMapping
+    public String hello(){
+        return "hello ";
+        }
 }
