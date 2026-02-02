@@ -1,0 +1,112 @@
+<div class="profile-container" *ngIf="!loading; else loadingTemplate">
+  <mat-card class="profile-card">
+    <mat-card-header>
+      <mat-card-title>
+        <h1>Mon Profil</h1>
+      </mat-card-title>
+      <mat-card-subtitle>
+        Gérer vos informations personnelles
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="profile-form">
+        <div class="profile-avatar">
+          <mat-icon class="avatar-icon">account_circle</mat-icon>
+        </div>
+
+        <div class="form-fields">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nom complet</mat-label>
+            <input 
+              matInput 
+              formControlName="fullName" 
+              [readonly]="!editing"
+              placeholder="Votre nom complet">
+            <mat-error *ngIf="profileForm.get('fullName')?.invalid">
+              Veuillez entrer un nom complet valide (2-100 caractères)
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nom d'utilisateur</mat-label>
+            <input 
+              matInput 
+              formControlName="username" 
+              [readonly]="!editing"
+              placeholder="Votre nom d'utilisateur">
+            <mat-error *ngIf="profileForm.get('username')?.invalid">
+              Veuillez entrer un nom d'utilisateur valide (3-50 caractères)
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email</mat-label>
+            <input 
+              matInput 
+              formControlName="email" 
+              [readonly]="!editing"
+              placeholder="Votre adresse email">
+            <mat-error *ngIf="profileForm.get('email')?.invalid">
+              Veuillez entrer une adresse email valide
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions class="card-actions" *ngIf="user">
+      <div class="action-buttons">
+        <button 
+          *ngIf="!editing" 
+          mat-raised-button 
+          color="primary" 
+          (click)="toggleEditing()">
+          <mat-icon>edit</mat-icon>
+          Modifier le profil
+        </button>
+        
+        <div *ngIf="editing" class="edit-buttons">
+          <button 
+            mat-button 
+            type="button" 
+            (click)="onCancel()">
+            Annuler
+          </button>
+          <button 
+            mat-raised-button 
+            color="primary" 
+            type="submit" 
+            [disabled]="profileForm.invalid"
+            (click)="onSubmit()">
+            Enregistrer
+          </button>
+        </div>
+        
+        <button 
+          mat-stroked-button 
+          color="accent" 
+          (click)="changePassword()">
+          <mat-icon>lock</mat-icon>
+          Changer le mot de passe
+        </button>
+      </div>
+    </mat-card-actions>
+  </mat-card>
+
+  <mat-card class="security-card">
+    <mat-card-header>
+      <mat-card-title>Sécurité</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p>Des options de sécurité supplémentaires seront disponibles bientôt.</p>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<ng-template #loadingTemplate>
+  <div class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Chargement du profil...</p>
+  </div>
+</ng-template>

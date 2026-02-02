@@ -1,0 +1,73 @@
+<div class="chat-container">
+  <mat-card class="chat-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>chat</mat-icon>
+        Discussion du Projet
+      </mat-card-title>
+      <mat-card-subtitle>
+        Échangez avec votre équipe sur ce projet
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content class="chat-content">
+      <!-- Loading indicator -->
+      <div *ngIf="loading" class="loading-container">
+        <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+        <p>Chargement des messages...</p>
+      </div>
+
+      <!-- Messages container -->
+      <div
+        #messagesContainer
+        class="messages-container"
+        *ngIf="!loading && messages.length > 0">
+        <div
+          *ngFor="let message of messages; trackBy: trackByMessageId"
+          class="message-bubble"
+          [ngClass]="{'my-message': isCurrentUserMessage(message)}">
+          <div class="message-header">
+            <span class="username">{{ message.userId === currentUser?.id ? 'Moi' : 'Utilisateur #' + message.userId }}</span>
+            <span class="timestamp">{{ formatDate(message.createdAt) }}</span>
+          </div>
+          <div class="message-content">{{ message.content }}</div>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div *ngIf="!loading && messages.length === 0" class="empty-state">
+        <mat-icon class="empty-icon">forum</mat-icon>
+        <h3>Aucun message pour le moment</h3>
+        <p>Soyez le premier à envoyer un message dans cette discussion !</p>
+      </div>
+    </mat-card-content>
+
+    <!-- Message input form -->
+    <mat-card-actions class="message-input-container" *ngIf="!loading">
+      <form [formGroup]="messageForm" (ngSubmit)="sendMessage()" class="message-form">
+        <mat-form-field class="message-input-field" appearance="outline">
+          <mat-label>Tapez votre message...</mat-label>
+          <textarea
+            #messageInput
+            matInput
+            formControlName="content"
+            rows="1"
+            maxlength="1000"
+            (keydown.enter)="onEnterKeyPress($event)"
+            placeholder="Tapez votre message ici...">
+          </textarea>
+          <mat-hint align="end">{{ messageForm.get('content')?.value?.length || 0 }}/1000</mat-hint>
+        </mat-form-field>
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          [disabled]="messageForm.invalid"
+          class="send-button">
+          <mat-icon>send</mat-icon>
+          Envoyer
+        </button>
+      </form>
+    </mat-card-actions>
+  </mat-card>
+</div>

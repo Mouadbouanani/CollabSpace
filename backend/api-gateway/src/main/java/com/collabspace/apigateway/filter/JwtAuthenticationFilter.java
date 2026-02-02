@@ -1,4 +1,5 @@
 package com.collabspace.apigateway.filter;
+
 import com.collabspace.apigateway.security.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,8 +12,6 @@ import reactor.core.publisher.Mono;
 
 @Slf4j
 @Component
-
-
 public class JwtAuthenticationFilter extends AbstractGatewayFilterFactory<JwtAuthenticationFilter.Config> {
 
     private final JwtTokenProvider tokenProvider;
@@ -25,10 +24,16 @@ public class JwtAuthenticationFilter extends AbstractGatewayFilterFactory<JwtAut
     @Override
     public GatewayFilter apply(Config config) {
         return (exchange, chain) -> {
+            // Skip OPTIONS requests (CORS preflight)
+            if (exchange.getRequest().getMethod() == org.springframework.http.HttpMethod.OPTIONS) {
+                return chain.filter(exchange);
+            }
+
             String path = exchange.getRequest().getURI().getPath();
 
             // Public endpoints (no auth required)
-            if (path.contains("/api/users/register") || path.contains("/api/users/login")||path.contains("/api/users/hello")||path.contains("/api/projects/hello")) {
+            if (path.contains("/api/users/register") || path.contains("/api/users/login")
+                    || path.contains("/api/users/hello") || path.contains("/api/projects/hello")) {
                 return chain.filter(exchange);
             }
 
@@ -61,8 +66,7 @@ public class JwtAuthenticationFilter extends AbstractGatewayFilterFactory<JwtAut
     private Mono<Void> onError(ServerWebExchange exchange, String message, HttpStatus status) {
         exchange.getResponse().setStatusCode(status);
         return exchange.getResponse().writeWith(Mono.just(
-                exchange.getResponse().bufferFactory().wrap(message.getBytes())
-        ));
+        exchange.getResponse().bufferFactory().wrap(message.getBytes())));
     }
 
     public static class Config {

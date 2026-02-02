@@ -1,0 +1,42 @@
+.task-form {
+  width: 100%;
+}
+
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 8px 0;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.spinner {
+  margin-right: 8px;
+}
+
+mat-form-field {
+  margin-bottom: 16px;
+}
+
+mat-dialog-actions {
+  padding-top: 16px;
+}
+
+// Improve the user selection dropdown
+::ng-deep .mat-mdc-select-panel {
+  max-height: 300px !important;
+}
+
+// Style for the autocomplete panel
+::ng-deep .mat-mdc-autocomplete-panel {
+  max-height: 300px !important;
+}
+
+// Style for autocomplete options
+.mat-mdc-option {
+  height: auto !important;
+  min-height: 48px !important;
+}

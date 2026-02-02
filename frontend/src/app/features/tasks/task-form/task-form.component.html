@@ -1,0 +1,66 @@
+<h2 mat-dialog-title>{{ mode === 'create' ? 'Créer une tâche' : 'Modifier la tâche' }}</h2>
+
+<form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="task-form">
+  <mat-dialog-content class="dialog-content">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Titre</mat-label>
+      <input matInput formControlName="title" placeholder="Entrez le titre de la tâche">
+      <mat-error *ngIf="taskForm.get('title')?.invalid">Le titre est requis</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea
+        matInput
+        formControlName="description"
+        placeholder="Entrez la description de la tâche"
+        rows="3">
+      </textarea>
+      <mat-error *ngIf="taskForm.get('description')?.invalid">La description est requise</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Statut</mat-label>
+      <mat-select formControlName="status">
+        <mat-option *ngFor="let status of statuses" [value]="status.value">
+          {{ status.label }}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="taskForm.get('status')?.invalid">Le statut est requis</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Assigné à</mat-label>
+      <input
+        type="text"
+        placeholder="Rechercher un utilisateur..."
+        matInput
+        [formControl]="userCtrl"
+        [matAutocomplete]="auto"
+        [value]="displayUser(userCtrl.value)">
+      <mat-autocomplete #auto="matAutocomplete"
+                        (optionSelected)="onUserSelected($event.option.value)"
+                        [displayWith]="displayUser">
+        <mat-option [value]="null">Non assigné</mat-option>
+        <mat-option *ngFor="let user of filteredUsers | async" [value]="user">
+          {{ user.fullName || user.username }} ({{ user.email }})
+        </mat-option>
+      </mat-autocomplete>
+      <mat-hint>Sélectionnez un utilisateur à qui assigner cette tâche</mat-hint>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="onCancel()" [disabled]="loading">
+      Annuler
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      type="submit"
+      [disabled]="taskForm.invalid || loading">
+      <mat-spinner *ngIf="loading" diameter="20" class="spinner"></mat-spinner>
+      <span *ngIf="!loading">{{ mode === 'create' ? 'Créer' : 'Modifier' }}</span>
+    </button>
+  </mat-dialog-actions>
+</form>

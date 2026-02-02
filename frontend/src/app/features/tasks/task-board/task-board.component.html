@@ -1,0 +1,180 @@
+<div class="task-board-container">
+  <mat-card class="task-board-header">
+    <mat-card-header>
+      <mat-card-title>
+        <h1>Tableau des Tâches</h1>
+      </mat-card-title>
+      <mat-card-subtitle>
+        Organisez vos tâches par statut
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-actions>
+      <button mat-raised-button color="primary" (click)="openCreateDialog()">
+        <mat-icon>add</mat-icon>
+        Nouvelle Tâche
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Chargement du tableau des tâches...</p>
+  </div>
+
+  <div *ngIf="!loading" class="task-columns-container">
+    <!-- To Do Column -->
+    <div
+      cdkDropListGroup
+      class="columns-container">
+
+      <mat-card
+        class="task-column"
+        cdkDropList
+        #todoList="cdkDropList"
+        [cdkDropListData]="todoTasks"
+        (cdkDropListDropped)="drop($event, 'TODO')"
+        [cdkDropListConnectedTo]="[todoList, inProgressList, doneList]">
+        <mat-card-header>
+          <mat-card-title>
+            <h3>To Do ({{ todoTasks.length }})</h3>
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="task-list">
+          <mat-card
+            *ngFor="let task of todoTasks; trackBy: trackByTaskId"
+            class="task-item"
+            cdkDrag>
+            <mat-card-header>
+              <mat-card-title>{{ task.title }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{ task.description }}</p>
+              <div class="task-assigned">
+                <small><strong>Assigné à:</strong> {{ getUserName(task.assignedTo) }}</small>
+              </div>
+            </mat-card-content>
+            <mat-card-actions>
+              <button
+                mat-icon-button
+                color="primary"
+                (click)="openEditDialog(task)"
+                matTooltip="Modifier la tâche">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                color="warn"
+                (click)="deleteTask(task)"
+                matTooltip="Supprimer la tâche">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-card-actions>
+            <mat-card-footer class="task-footer">
+              <small>Créé le: {{ task.createdAt | date:'short' }}</small>
+            </mat-card-footer>
+          </mat-card>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- In Progress Column -->
+      <mat-card
+        class="task-column"
+        cdkDropList
+        #inProgressList="cdkDropList"
+        [cdkDropListData]="inProgressTasks"
+        (cdkDropListDropped)="drop($event, 'IN_PROGRESS')"
+        [cdkDropListConnectedTo]="[todoList, inProgressList, doneList]">
+        <mat-card-header>
+          <mat-card-title>
+            <h3>In Progress ({{ inProgressTasks.length }})</h3>
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="task-list">
+          <mat-card
+            *ngFor="let task of inProgressTasks; trackBy: trackByTaskId"
+            class="task-item"
+            cdkDrag>
+            <mat-card-header>
+              <mat-card-title>{{ task.title }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{ task.description }}</p>
+              <div class="task-assigned">
+                <small><strong>Assigné à:</strong> {{ getUserName(task.assignedTo) }}</small>
+              </div>
+            </mat-card-content>
+            <mat-card-actions>
+              <button
+                mat-icon-button
+                color="primary"
+                (click)="openEditDialog(task)"
+                matTooltip="Modifier la tâche">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                color="warn"
+                (click)="deleteTask(task)"
+                matTooltip="Supprimer la tâche">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-card-actions>
+            <mat-card-footer class="task-footer">
+              <small>Créé le: {{ task.createdAt | date:'short' }}</small>
+            </mat-card-footer>
+          </mat-card>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Done Column -->
+      <mat-card
+        class="task-column"
+        cdkDropList
+        #doneList="cdkDropList"
+        [cdkDropListData]="doneTasks"
+        (cdkDropListDropped)="drop($event, 'DONE')"
+        [cdkDropListConnectedTo]="[todoList, inProgressList, doneList]">
+        <mat-card-header>
+          <mat-card-title>
+            <h3>Done ({{ doneTasks.length }})</h3>
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="task-list">
+          <mat-card
+            *ngFor="let task of doneTasks; trackBy: trackByTaskId"
+            class="task-item"
+            cdkDrag>
+            <mat-card-header>
+              <mat-card-title>{{ task.title }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{ task.description }}</p>
+              <div class="task-assigned">
+                <small><strong>Assigné à:</strong> {{ getUserName(task.assignedTo) }}</small>
+              </div>
+            </mat-card-content>
+            <mat-card-actions>
+              <button
+                mat-icon-button
+                color="primary"
+                (click)="openEditDialog(task)"
+                matTooltip="Modifier la tâche">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                color="warn"
+                (click)="deleteTask(task)"
+                matTooltip="Supprimer la tâche">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-card-actions>
+            <mat-card-footer class="task-footer">
+              <small>Créé le: {{ task.createdAt | date:'short' }}</small>
+            </mat-card-footer>
+          </mat-card>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

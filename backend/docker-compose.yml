@@ -1,4 +1,4 @@
-version: '3.8'
+#version: '3.8'
 networks:
   collabspace:
     driver: bridge
@@ -6,28 +6,90 @@ networks:
 services:
   ## INFRASTRUCTURE DE BASE ##
 
-  # 1. PostgreSQL pour les données
-  postgres:
+  # 1. PostgreSQL for User Service
+  user-postgres:
     networks:
       - collabspace
     image: postgres:15-alpine
-    container_name: collabspace-postgres
+    container_name: collabspace-user-postgres
     environment:
-      POSTGRES_USER: collabspace
-      POSTGRES_PASSWORD: collabspace123
-      POSTGRES_DB: collabspace_db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: user_service_db
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - user_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U collabspace -d collabspace_db"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d user_service_db" ]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # 2. Zookeeper (pour Kafka)
+  # 2. PostgreSQL for Project Service
+  project-postgres:
+    networks:
+      - collabspace
+    image: postgres:15-alpine
+    container_name: collabspace-project-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: project_service_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - project_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d project_service_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 3. PostgreSQL for Task Service
+  task-postgres:
+    networks:
+      - collabspace
+    image: postgres:15-alpine
+    container_name: collabspace-task-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: task_service_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - task_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d task_service_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 4. PostgreSQL for Message Service
+  message-postgres:
+    networks:
+      - collabspace
+    image: postgres:15-alpine
+    container_name: collabspace-message-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: message_service_db
+    ports:
+      - "5436:5432"
+    volumes:
+      - message_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d message_service_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 5. Zookeeper (pour Kafka)
   zookeeper:
+    networks:
+      - collabspace
     image: confluentinc/cp-zookeeper:7.5.0
     container_name: collabspace-zookeeper
     environment:
@@ -36,14 +98,15 @@ services:
     ports:
       - "2181:2181"
 
-  # 3. Kafka (pour event-driven)
+  # 6. Kafka (pour event-driven)
   kafka:
     networks:
       - collabspace
     image: confluentinc/cp-kafka:7.5.0
     container_name: collabspace-kafka
     depends_on:
-      zookeeper: # Dépend uniquement de Zookeeper, pas de Postgres
+      zookeeper:
+        # Dépend uniquement de Zookeeper, pas de Postgres
         condition: service_started
     environment:
       KAFKA_BROKER_ID: 1
@@ -57,7 +120,7 @@ services:
 
   ## SERVICES DE DÉCOUVERTE ET DE CONFIGURATION ##
 
-  # 4. Eureka Server (Service Discovery)
+  # 7. Eureka Server (Service Discovery)
   eureka-server:
     networks:
       - collabspace
@@ -73,7 +136,7 @@ services:
       # Kafka est une dépendance douce.
       - kafka
 
-  # 5. Config Server
+  # 8. Config Server
   config-server:
     networks:
       - collabspace
@@ -91,7 +154,7 @@ services:
 
   ## MICROSERVICES ET GATEWAY ##
 
-  # 6. API Gateway
+  # 9. API Gateway
   api-gateway:
     networks:
       - collabspace
@@ -103,14 +166,15 @@ services:
       - "8080:8080"
     environment:
       - SPRING_PROFILES_ACTIVE=docker
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_DEFAULT_ZONE}
+      - JWT_SECRET=${JWT_SECRET}
     depends_on:
       eureka-server:
         condition: service_started
       config-server:
         condition: service_started
 
-  # 7. User Service (Dépend de Postgres et Eureka)
+  # 10. User Service (Dépend de User Postgres et Eureka)
   user-service:
     networks:
       - collabspace
@@ -120,19 +184,21 @@ services:
     container_name: collabspace-user
     environment:
       - SPRING_PROFILES_ACTIVE=docker
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/collabspace_db
-      - SPRING_DATASOURCE_USERNAME=collabspace
-      - SPRING_DATASOURCE_PASSWORD=collabspace123
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_DEFAULT_ZONE}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://user-postgres:5432/user_service_db
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRATION_MS=${JWT_EXPIRATION_MS}
     ports:
       - "8081:8081"
     depends_on:
       eureka-server:
         condition: service_started
-      postgres:
+      user-postgres:
         condition: service_healthy # Attente de la BD
 
-  # 8. Project Service (Dépend de Postgres et Eureka)
+  # 11. Project Service (Dépend de Project Postgres et Eureka)
   project-service:
     networks:
       - collabspace
@@ -142,19 +208,19 @@ services:
     container_name: collabspace-project
     environment:
       - SPRING_PROFILES_ACTIVE=docker
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/collabspace_db
-      - SPRING_DATASOURCE_USERNAME=collabspace
-      - SPRING_DATASOURCE_PASSWORD=collabspace123
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_DEFAULT_ZONE}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://project-postgres:5432/project_service_db
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
     ports:
       - "8082:8082"
     depends_on:
       eureka-server:
         condition: service_started
-      postgres:
+      project-postgres:
         condition: service_healthy # Attente de la BD
 
-  # 9. Task Service (Dépend de Postgres et Eureka)
+  # 12. Task Service (Dépend de Task Postgres et Eureka)
   task-service:
     networks:
       - collabspace
@@ -164,19 +230,19 @@ services:
     container_name: collabspace-task
     environment:
       - SPRING_PROFILES_ACTIVE=docker
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/collabspace_db
-      - SPRING_DATASOURCE_USERNAME=collabspace
-      - SPRING_DATASOURCE_PASSWORD=collabspace123
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_DEFAULT_ZONE}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://task-postgres:5432/task_service_db
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
     ports:
       - "8083:8083"
     depends_on:
       eureka-server:
         condition: service_started
-      postgres:
+      task-postgres:
         condition: service_healthy # Attente de la BD
 
-  # 10. Message Service (Dépend de Postgres, Kafka et Eureka)
+  # 13. Message Service (Dépend de Message Postgres, Kafka et Eureka)
   message-service:
     networks:
       - collabspace
@@ -186,22 +252,22 @@ services:
     container_name: collabspace-message
     environment:
       - SPRING_PROFILES_ACTIVE=docker
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/collabspace_db
-      - SPRING_DATASOURCE_USERNAME=collabspace
-      - SPRING_DATASOURCE_PASSWORD=collabspace123
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_DEFAULT_ZONE}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://message-postgres:5432/message_service_db
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS}
     ports:
       - "8084:8084"
     depends_on:
       eureka-server:
         condition: service_started
-      postgres:
+      message-postgres:
         condition: service_healthy # Attente de la BD
       kafka:
         condition: service_started
 
-  # 11. Notification Service (Dépend de Kafka et Eureka)
+  # 14. Notification Service (Dépend de Kafka et Eureka)
   notification-service:
     networks:
       - collabspace
@@ -211,8 +277,9 @@ services:
     container_name: collabspace-notification
     environment:
       - SPRING_PROFILES_ACTIVE=docker
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_DEFAULT_ZONE}
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS}
+      - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
     ports:
       - "8085:8085"
     depends_on:
@@ -222,4 +289,7 @@ services:
         condition: service_started
 
 volumes:
-  postgres_data:
+  user_postgres_data:
+  project_postgres_data:
+  task_postgres_data:
+  message_postgres_data:

@@ -1,0 +1,67 @@
+<div class="project-list-container">
+  <mat-card class="project-header-card">
+    <mat-card-header>
+      <mat-card-title>
+        <h1>Mes Projets</h1>
+      </mat-card-title>
+      <mat-card-subtitle>
+        Gestion de vos projets collaboratifs
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-actions>
+      <button mat-raised-button color="primary" (click)="openCreateDialog()">
+        <mat-icon>add</mat-icon>
+        Nouveau Projet
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <mat-card class="projects-card">
+    <mat-card-content>
+      <div *ngIf="loading" class="loading-container">
+        <mat-spinner></mat-spinner>
+        <p>Chargement des projets...</p>
+      </div>
+
+      <div *ngIf="!loading && projects.length === 0" class="empty-state">
+        <mat-icon>auto_awesome</mat-icon>
+        <h3>Commencez l'aventure</h3>
+        <p>L'excellence commence ici. Créez votre premier projet collaboratif et invitez votre équipe.</p>
+        <button mat-raised-button (click)="openCreateDialog()">
+          <mat-icon>add</mat-icon>
+          Créer un projet
+        </button>
+      </div>
+
+      <div *ngIf="!loading && projects.length > 0" class="projects-grid">
+        <mat-card *ngFor="let project of projects" class="project-card" (click)="viewProject(project)">
+          <mat-card-header>
+            <div mat-card-avatar class="project-avatar">
+              <mat-icon>folder</mat-icon>
+            </div>
+            <mat-card-title>{{ project.name }}</mat-card-title>
+            <mat-card-subtitle>{{ project.description | slice:0:100 }}{{ project.description.length > 100 ? '...' : ''
+              }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="project-meta">
+              <span class="meta-item">
+                <mat-icon>calendar_today</mat-icon>
+                {{ project.createdAt | date:'longDate' }}
+              </span>
+            </div>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <button mat-icon-button (click)="openEditDialog(project); $event.stopPropagation()" matTooltip="Modifier">
+              <mat-icon>edit_note</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteProject(project); $event.stopPropagation()"
+              matTooltip="Supprimer">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

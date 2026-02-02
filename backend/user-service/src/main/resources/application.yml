@@ -25,8 +25,8 @@ eureka:
     prefer-ip-address: true
 
 app:
-  jwtSecret: mySecretKeyForCollabSpaceJwtTokenGenerationAndValidation123456789
-  jwtExpirationMs: 86400000
+  jwtSecret: ${JWT_SECRET:mySecretKeyForCollabSpaceJwtTokenGenerationAndValidation123456789}
+  jwtExpirationMs: ${JWT_EXPIRATION_MS:86400000}
 
 logging:
   level:

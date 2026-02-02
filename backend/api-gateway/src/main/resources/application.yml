@@ -1,12 +1,17 @@
 spring:
   application:
     name: api-gateway
+
   cloud:
     gateway:
-      default-filters:
-        - name: JwtAuthenticationFilter
       routes:
-        - id: user-service
+
+        - id: user-service-public
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/register,/api/users/login,/api/users/hello,/api/users/exists/**
+
+        - id: user-service-secured
           uri: lb://user-service
           predicates:
             - Path=/api/users/**
@@ -45,7 +50,7 @@ eureka:
     prefer-ip-address: true
 
 app:
-  jwtSecret: mySecretKeyForCollabSpaceJwtTokenGenerationAndValidation123456789
+  jwtSecret: ${JWT_SECRET:mySecretKeyForCollabSpaceJwtTokenGenerationAndValidation123456789}
 
 logging:
   level:

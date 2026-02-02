@@ -1,0 +1,191 @@
+.project-detail-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.project-header-card {
+  margin-bottom: 24px;
+  padding: 16px;
+
+  h1 {
+    margin: 0;
+    font-size: 1.8rem;
+  }
+}
+
+.project-tabs {
+  background: var(--bg-card);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.tab-content {
+  padding: 24px;
+}
+
+/* Tasks Section Styles */
+.tasks-section {
+  width: 100%;
+}
+
+.tasks-board {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+.task-column {
+  min-width: 300px;
+  flex: 1;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  padding: 16px;
+
+  h3 {
+    margin-top: 0;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-primary);
+  }
+}
+
+.task-list {
+  min-height: 100px;
+}
+
+.task-card {
+  margin-bottom: 12px;
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+/* Members Section Styles */
+.members-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.add-member-section {
+  background: var(--bg-secondary);
+  padding: 16px;
+  border-radius: 8px;
+
+  h3 {
+    margin-top: 0;
+  }
+}
+
+.add-member-form {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+.member-info {
+  display: flex;
+  align-items: center;
+  width: 100%;
+
+  .member-details {
+    flex: 1;
+
+    h4 {
+      margin: 0 0 4px 0;
+    }
+
+    p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+  }
+}
+
+/* Messages Section Styles */
+.messages-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  a {
+    align-self: flex-start;
+  }
+}
+
+.recent-messages {
+  h3 {
+    margin-top: 0;
+  }
+}
+
+.message-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.message-preview {
+  padding: 12px;
+  border-left: 3px solid var(--secondary);
+  background: var(--bg-secondary);
+  border-radius: 0 4px 4px 0;
+
+  p {
+    margin: 0 0 8px 0;
+  }
+
+  small {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+  }
+}
+
+.no-messages {
+  text-align: center;
+  padding: 24px;
+  color: var(--text-secondary);
+}
+
+/* Loading Styles */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 50vh;
+
+  mat-spinner {
+    margin-bottom: 16px;
+  }
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .project-detail-container {
+    padding: 8px;
+  }
+
+  .tasks-board {
+    flex-direction: column;
+  }
+
+  .task-column {
+    min-width: 100%;
+  }
+
+  .add-member-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

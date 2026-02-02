@@ -1,0 +1,162 @@
+<nav class="modern-navbar">
+  <div class="container">
+    <div class="navbar-content">
+      <!-- Logo -->
+      <div class="logo" [routerLink]="['/']">
+        <div class="logo-icon">
+          <mat-icon>hub</mat-icon>
+        </div>
+        <span class="logo-text">CollabSpace</span>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-container" *ngIf="currentUser$ | async">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input 
+          type="text" 
+          placeholder="Search projects, tasks, messages..." 
+          class="search-input"
+          id="global-search">
+      </div>
+
+      <!-- Navigation Items -->
+      <div class="nav-items" *ngIf="currentUser$ | async as currentUser; else loggedOut">
+        <!-- Navigation Links -->
+        <div class="nav-links">
+          <a 
+            mat-button 
+            [routerLink]="['/dashboard']" 
+            routerLinkActive="active" 
+            [routerLinkActiveOptions]="{exact: true}"
+            class="nav-link">
+            <mat-icon>dashboard</mat-icon>
+            <span>Dashboard</span>
+          </a>
+          <a 
+            mat-button 
+            [routerLink]="['/projects']" 
+            routerLinkActive="active"
+            class="nav-link">
+            <mat-icon>folder</mat-icon>
+            <span>Projects</span>
+          </a>
+          <a 
+            mat-button 
+            [routerLink]="['/tasks/board']" 
+            routerLinkActive="active"
+            class="nav-link">
+            <mat-icon>view_kanban</mat-icon>
+            <span>Tasks</span>
+          </a>
+          <a 
+            mat-button 
+            [routerLink]="['/messages']" 
+            routerLinkActive="active"
+            class="nav-link">
+            <mat-icon>chat</mat-icon>
+            <span>Messages</span>
+          </a>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <!-- Quick Create -->
+          <button 
+            mat-icon-button 
+            class="action-btn create-btn" 
+            matTooltip="Quick Create"
+            [matMenuTriggerFor]="createMenu">
+            <mat-icon>add_circle</mat-icon>
+          </button>
+          <mat-menu #createMenu="matMenu" class="modern-menu">
+            <button mat-menu-item (click)="quickCreateProject()">
+              <mat-icon>folder_special</mat-icon>
+              <span>New Project</span>
+            </button>
+            <button mat-menu-item (click)="quickCreateTask()">
+              <mat-icon>assignment</mat-icon>
+              <span>New Task</span>
+            </button>
+            <button mat-menu-item (click)="quickCreateMessage()">
+              <mat-icon>message</mat-icon>
+              <span>New Message</span>
+            </button>
+          </mat-menu>
+
+          <!-- Notifications -->
+          <button 
+            mat-icon-button 
+            class="action-btn notification-btn" 
+            [matMenuTriggerFor]="notificationMenu"
+            matTooltip="Notifications">
+            <mat-icon matBadge="3" matBadgeColor="accent">notifications</mat-icon>
+          </button>
+          <mat-menu #notificationMenu="matMenu" class="modern-menu notification-menu">
+            <div class="menu-header">
+              <h3>Notifications</h3>
+              <button mat-icon-button class="mark-all-read">
+                <mat-icon>done_all</mat-icon>
+              </button>
+            </div>
+            <mat-divider></mat-divider>
+            <app-notifications></app-notifications>
+          </mat-menu>
+
+          <!-- User Profile -->
+          <div class="user-profile" [matMenuTriggerFor]="userMenu">
+            <div class="user-avatar">
+              <span>{{ (currentUser.fullName || currentUser.username).charAt(0).toUpperCase() }}</span>
+            </div>
+            <div class="user-info">
+              <span class="user-name">{{ currentUser.fullName || currentUser.username }}</span>
+              <span class="user-role">Member</span>
+            </div>
+            <mat-icon class="dropdown-icon">expand_more</mat-icon>
+          </div>
+
+          <mat-menu #userMenu="matMenu" class="modern-menu user-menu">
+            <div class="menu-user-header">
+              <div class="menu-user-avatar">
+                <span>{{ (currentUser.fullName || currentUser.username).charAt(0).toUpperCase() }}</span>
+              </div>
+              <div class="menu-user-info">
+                <p class="menu-user-name">{{ currentUser.fullName || currentUser.username }}</p>
+                <p class="menu-user-email">{{ currentUser.email }}</p>
+              </div>
+            </div>
+            <mat-divider></mat-divider>
+            <button mat-menu-item (click)="goToProfile()">
+              <mat-icon>person_outline</mat-icon>
+              <span>Profile</span>
+            </button>
+            <button mat-menu-item>
+              <mat-icon>settings</mat-icon>
+              <span>Settings</span>
+            </button>
+            <button mat-menu-item>
+              <mat-icon>help_outline</mat-icon>
+              <span>Help & Support</span>
+            </button>
+            <mat-divider></mat-divider>
+            <button mat-menu-item (click)="logout()" class="logout-item">
+              <mat-icon>logout</mat-icon>
+              <span>Sign Out</span>
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+
+      <!-- Logged Out State -->
+      <ng-template #loggedOut>
+        <div class="auth-buttons">
+          <a mat-button routerLink="/login" class="auth-btn login-btn">
+            Sign In
+          </a>
+          <a mat-raised-button routerLink="/register" class="auth-btn register-btn">
+            Get Started
+          </a>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</nav>

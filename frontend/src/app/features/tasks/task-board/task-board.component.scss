@@ -1,0 +1,142 @@
+.task-board-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.task-board-header {
+  margin-bottom: 40px;
+  padding: 32px !important;
+  background: var(--bg-secondary) !important;
+  border-radius: 20px !important;
+
+  h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+}
+
+.columns-container {
+  display: flex;
+  gap: 32px;
+  overflow-x: auto;
+  padding: 16px 0;
+
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+}
+
+.task-column {
+  min-width: 350px;
+  flex: 1;
+  background: var(--bg-secondary);
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid var(--border-primary);
+
+  h3 {
+    margin-top: 0;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--secondary);
+    color: var(--secondary);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 1.1rem;
+  }
+}
+
+.task-list {
+  min-height: 200px;
+}
+
+.task-item {
+  margin-bottom: 20px;
+  cursor: grab;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-primary) !important;
+  transition: var(--transition) !important;
+
+  &:hover {
+    transform: scale(1.02);
+    border-color: var(--secondary) !important;
+    background: var(--bg-secondary) !important;
+  }
+
+  mat-card-title {
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  mat-card-subtitle {
+    color: var(--text-secondary);
+  }
+}
+
+.task-footer {
+  padding: 12px 0 0 0;
+  border-top: 1px solid var(--border-primary);
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .task-date {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    mat-icon {
+      font-size: 14px;
+      width: 14px;
+      height: 14px;
+    }
+  }
+}
+
+.task-assigned {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-primary);
+
+  small {
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+}
+
+.cdk-drag-preview {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  border-radius: 12px;
+  background: var(--card-bg) !important;
+  border: 1px solid var(--secondary) !important;
+  opacity: 0.9;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.2;
+  background: var(--secondary);
+  border-radius: 12px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .task-board-container {
+    padding: 24px 16px;
+  }
+
+  .columns-container {
+    flex-direction: column;
+  }
+
+  .task-column {
+    min-width: 100%;
+  }
+}

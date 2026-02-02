@@ -1,0 +1,457 @@
+/* src/styles.scss - Black and White Minimalist Theme */
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  /* Black and White Color Palette */
+  --primary: #000000;
+  --primary-light: #1a1a1a;
+  --secondary: #333333;
+  --secondary-light: #666666;
+  --accent: #000000;
+  --accent-light: #4d4d4d;
+  --warning: #333333;
+  --danger: #000000;
+
+  /* Text Colors */
+  --text-primary: #000000;
+  --text-secondary: #404040;
+  --text-muted: #808080;
+
+  /* Background Colors */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f5f5;
+  --bg-tertiary: #e0e0e0;
+  --bg-card: #ffffff;
+  --bg-glass: rgba(0, 0, 0, 0.05);
+
+  /* Border & Effects */
+  --border-primary: #e0e0e0;
+  --border-secondary: #cccccc;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  --shadow-glow: 0 0 20px rgba(0, 0, 0, 0.1);
+
+  /* Gradients - Black and White Variants */
+  --gradient-primary: linear-gradient(135deg, #000000 0%, #333333 100%);
+  --gradient-secondary: linear-gradient(135deg, #333333 0%, #666666 100%);
+  --gradient-bg: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+  --gradient-gold: linear-gradient(135deg, #000000 0%, #333333 100%);
+
+  /* Transitions */
+  --transition-fast: all 0.15s ease;
+  --transition-normal: all 0.3s ease;
+  --transition-slow: all 0.5s ease;
+  --transition: all 0.25s ease;
+
+  /* Additional Colors */
+  --card-bg: var(--bg-card);
+  --glass-border: var(--border-primary);
+  --gold-accent: #000000;
+
+  /* Common UI Colors */
+  --light-gray: #f9f9f9;
+  --medium-gray: #eeeeee;
+  --gray-300: #d3d3d3;
+  --gray-500: #a9a9a9;
+  --gray-600: #808080;
+  --dark-gray: #000000;
+  --light-gray-alt: #f5f5f5;
+  --light-gray-alt2: #fafafa;
+  --indigo: #000000;
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+
+  /* Border Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--secondary);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--secondary-light);
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+h1 { font-size: 2.5rem; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.5rem; }
+h4 { font-size: 1.25rem; }
+h5 { font-size: 1.125rem; }
+h6 { font-size: 1rem; }
+
+p {
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Material Design Overrides */
+.mat-typography {
+  font-family: 'Inter', sans-serif !important;
+}
+
+.mat-mdc-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-primary) !important;
+  border-radius: var(--radius-lg) !important;
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg) !important;
+  transition: var(--transition-normal) !important;
+
+  &:hover {
+    border-color: var(--border-secondary) !important;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-xl) !important;
+  }
+}
+
+.mat-mdc-button, .mat-mdc-raised-button, .mat-mdc-outlined-button {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 500 !important;
+  border-radius: var(--radius-md) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  transition: var(--transition-fast) !important;
+}
+
+.mat-mdc-raised-button {
+  background: var(--gradient-primary) !important;
+  color: white !important;
+  box-shadow: var(--shadow-md) !important;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg) !important;
+  }
+}
+
+.mat-mdc-outlined-button {
+  border-color: var(--border-secondary) !important;
+  color: var(--secondary) !important;
+
+  &:hover {
+    background: rgba(59, 130, 246, 0.1) !important;
+    border-color: var(--secondary) !important;
+  }
+}
+
+/* Form Controls */
+.mat-mdc-form-field {
+  width: 100%;
+  margin-bottom: var(--space-md) !important;
+
+  .mat-mdc-text-field-wrapper {
+    background: var(--bg-glass) !important;
+    border-radius: var(--radius-md) !important;
+    border: 1px solid var(--border-primary) !important;
+    transition: var(--transition-fast) !important;
+
+    &:hover {
+      border-color: var(--border-secondary) !important;
+    }
+  }
+
+  &.mat-focused .mat-mdc-text-field-wrapper {
+    border-color: var(--secondary) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+  }
+
+  .mat-mdc-form-field-label {
+    color: var(--text-secondary) !important;
+  }
+
+  .mat-mdc-input-element {
+    color: var(--text-primary) !important;
+  }
+}
+
+/* Utility Classes */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--space-lg);
+}
+
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: var(--space-sm); }
+.gap-4 { gap: var(--space-md); }
+.gap-6 { gap: var(--space-lg); }
+
+.text-center { text-align: center; }
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+
+.bg-primary { background: var(--bg-primary); }
+.bg-secondary { background: var(--bg-secondary); }
+.bg-card { background: var(--bg-card); }
+
+.rounded { border-radius: var(--radius-md); }
+.rounded-lg { border-radius: var(--radius-lg); }
+.rounded-xl { border-radius: var(--radius-xl); }
+
+.shadow { box-shadow: var(--shadow-md); }
+.shadow-lg { box-shadow: var(--shadow-lg); }
+
+/* Modern Card Styles */
+.modern-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  backdrop-filter: blur(20px);
+  transition: var(--transition-normal);
+
+  &:hover {
+    border-color: var(--border-secondary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-xl);
+  }
+
+  &.interactive {
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(248, 250, 252, 0.08);
+    }
+  }
+}
+
+/* Glass Effect */
+.glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-primary);
+}
+
+/* Gradient Text */
+.gradient-text {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Status Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  &.todo {
+    background: rgba(148, 163, 184, 0.1);
+    color: var(--text-secondary);
+  }
+
+  &.in_progress {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--secondary);
+  }
+
+  &.done {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent);
+  }
+
+  &.high {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+  }
+
+  &.medium {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning);
+  }
+
+  &.low {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent);
+  }
+}
+
+/* Progress Bars */
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+
+  .progress-fill {
+    height: 100%;
+    background: var(--gradient-primary);
+    border-radius: var(--radius-sm);
+    transition: width var(--transition-normal);
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 2s infinite;
+    }
+  }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Loading States */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  gap: var(--space-md);
+
+  .mat-mdc-progress-spinner circle {
+    stroke: var(--secondary) !important;
+  }
+}
+
+/* Empty States */
+.empty-state {
+  text-align: center;
+  padding: var(--space-2xl);
+
+  mat-icon {
+    font-size: 4rem;
+    width: 4rem;
+    height: 4rem;
+    color: var(--text-muted);
+    margin-bottom: var(--space-lg);
+  }
+
+  h3 {
+    margin-bottom: var(--space-sm);
+    color: var(--text-primary);
+  }
+
+  p {
+    margin-bottom: var(--space-lg);
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+.animate-pulse {
+  animation: pulse 2s infinite;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .container {
+    padding: 0 var(--space-md);
+  }
+
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.75rem; }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 var(--space-sm);
+  }
+
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.5rem; }
+
+  .modern-card {
+    padding: var(--space-lg);
+  }
+}
+
+@media (max-width: 640px) {
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.25rem; }
+
+  .modern-card {
+    padding: var(--space-md);
+  }
+}
